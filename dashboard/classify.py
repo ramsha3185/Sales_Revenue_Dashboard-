@@ -37,7 +37,7 @@ def classify_rows(df: pd.DataFrame) -> pd.DataFrame:
     is_a_invoice = invoice.str.upper().str.startswith("A", na=False)
 
     valid_invoice = invoice.str.fullmatch(
-        r"[CA]?\d+", case=False, na=False
+        r"(?:[0-9]+|[CA][0-9]+)", case=False, na=False
     )
 
     is_product = stock.str.fullmatch(
@@ -63,17 +63,19 @@ def classify_rows(df: pd.DataFrame) -> pd.DataFrame:
         )
     )
 
+    valid_row = ~flagged
+
     conditions = [
         flagged,
-        is_a_invoice,
-        is_c_invoice & is_product,
-        is_c_invoice & is_non_product,
-        ~is_c_invoice & ~is_a_invoice & (quantity < 0),
-        ~is_c_invoice & ~is_a_invoice
+        valid_row & is_a_invoice,
+        valid_row & is_c_invoice & is_product,
+        valid_row & is_c_invoice & is_non_product,
+        valid_row & ~is_c_invoice & ~is_a_invoice & (quantity < 0),
+        valid_row & ~is_c_invoice & ~is_a_invoice
         & (quantity > 0) & (unit_price <= 0),
-        ~is_c_invoice & ~is_a_invoice
+        valid_row & ~is_c_invoice & ~is_a_invoice
         & is_non_product & (quantity > 0) & (unit_price > 0),
-        ~is_c_invoice & ~is_a_invoice
+        valid_row & ~is_c_invoice & ~is_a_invoice
         & is_product & (quantity > 0) & (unit_price > 0),
     ]
 

@@ -508,6 +508,7 @@ def render_dashboard(df: pd.DataFrame):
 
         duplicate_summary = get_duplicate_summary(df)
 
+        # Duplicate counts
         duplicate_columns = st.columns(3)
 
         duplicate_columns[0].metric(
@@ -523,6 +524,26 @@ def render_dashboard(df: pd.DataFrame):
         duplicate_columns[2].metric(
             "Additional Copies",
             f"{duplicate_summary['additional_copies']:,}",
+        )
+
+        # Financial impact of additional copies
+        st.markdown("**Financial Impact of Additional Copies**")
+
+        impact_columns = st.columns(3)
+
+        impact_columns[0].metric(
+            "Gross Sales Impact",
+            f"£{duplicate_summary['gross_sales_impact']:,.2f}",
+        )
+
+        impact_columns[1].metric(
+            "Reversal Impact",
+            f"£{duplicate_summary['reversal_impact']:,.2f}",
+        )
+
+        impact_columns[2].metric(
+            "Net Sales Impact",
+            f"£{duplicate_summary['net_sales_impact']:,.2f}",
         )
 
         st.info(
